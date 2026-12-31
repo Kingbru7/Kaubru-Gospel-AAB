@@ -35,19 +35,18 @@ jobs:
               python3 -c "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])" "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
             fi
           done
-          python3 - << 'PY'
-          import os, re
-          for root, dirs, files in os.walk('app-src'):
-              for name in files:
-                  if name.endswith('.xml'):
-                      p = os.path.join(root, name)
-                      s = open(p, encoding='utf-8', errors='ignore').read()
-                      n = re.sub(r'#07F[0-9A-Fa-f]+', '@android:color/white', s)
-                      if n != s:
-                          print('Fixed', p)
-                          open(p, 'w', encoding='utf-8').write(n)
-          PY
-          grep -rn "07F1B43" app-src || echo "07F1B43 nai, thik hoise"
+          for d in values values-v21 values-v23 values-v26; do
+            mkdir -p app-src/MyApp/app/src/main/res/$d
+            cat > app-src/MyApp/app/src/main/res/$d/zz_override.xml << 'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="SplashTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:windowBackground">@android:color/white</item>
+                  <item name="android:navigationBarColor">@android:color/white</item>
+              </style>
+          </resources>
+          XML
+          done
           cd app-src/MyApp
           gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
