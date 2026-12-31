@@ -10,20 +10,19 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 8
+      - uses: android-actions/setup-android@v3
+      - name: Install old SDK
+        run: sdkmanager "platforms;android-28" "build-tools;28.0.3"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '4.10.2'
       - name: Unzip app
-        run: |
-          unzip -o MyApp.zip -d app-src
-          cat app-src/MyApp/build.gradle
-          echo "-----"
-          cat app-src/MyApp/app/build.gradle
+        run: unzip -o MyApp.zip -d app-src
       - name: Build AAB
         run: |
           cd app-src/MyApp
-          gradle wrapper --gradle-version 8.7
+          gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
           ./gradlew bundleRelease --stacktrace
       - uses: actions/upload-artifact@v4
