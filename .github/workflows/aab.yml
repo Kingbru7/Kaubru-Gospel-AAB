@@ -27,6 +27,7 @@ jobs:
         run: unzip -o MyApp.zip -d app-src
       - name: Build AAB
         run: |
+          find app-src -path "*/res/*" -name "*.txt" -delete
           cd app-src/MyApp
           gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
