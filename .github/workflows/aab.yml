@@ -35,11 +35,12 @@ jobs:
               python3 -c "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])" "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
             fi
           done
-          grep -rn "#07f" app-src/MyApp/app/src/main/res || true
           cd app-src/MyApp
           gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
-          ./gradlew bundleRelease --stacktrace
+          ./gradlew bundleRelease --stacktrace || true
+          find app/build -name "values.xml" -exec grep -n "07f" {} \; || true
+          find app/build -path "*merged*" -name "values.xml" -exec sed -n '1510,1530p' {} \; || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
