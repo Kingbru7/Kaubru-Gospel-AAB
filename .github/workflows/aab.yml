@@ -1,0 +1,33 @@
+name: Build AAB
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Unzip app
+        run: |
+          unzip -o MyApp.zip -d app-src
+          find app-src -maxdepth 3 | head -n 100
+      - name: Build AAB
+        run: |
+          GRADLEW=$(find app-src -name gradlew | head -n 1)
+          echo "gradlew: $GRADLEW"
+          if [ -z "$GRADLEW" ]; then echo "gradlew nai"; exit 1; fi
+          cd $(dirname $GRADLEW)
+          chmod +x gradlew
+          ./gradlew bundleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Kaubru-Gospel-AAB
+          path: |
+            **/*.aab
+            **/*.apk
+          if-no-files-found: warn
