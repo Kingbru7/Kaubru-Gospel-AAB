@@ -35,18 +35,28 @@ jobs:
               python3 -c "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])" "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
             fi
           done
-          for d in values values-v21 values-v23 values-v26; do
-            mkdir -p app-src/MyApp/app/src/main/res/$d
-            cat > app-src/MyApp/app/src/main/res/$d/zz_override.xml << 'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="SplashTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:windowBackground">@android:color/white</item>
-                  <item name="android:navigationBarColor">@android:color/white</item>
-              </style>
-          </resources>
-          XML
-          done
+          python3 << 'PY'
+          import os, re
+          for root, dirs, files in os.walk('app-src'):
+              for fn in files:
+                  if not fn.endswith('.xml'):
+                      continue
+                  p = os.path.join(root, fn)
+                  data = open(p, 'rb').read()
+                  try:
+                      txt = data.decode('utf-16') if b'\x00' in data[:100] else data.decode('utf-8')
+                  except:
+                      txt = data.decode('utf-8', 'ignore')
+                  if 'SplashTheme' in txt:
+                      print('FOUND SplashTheme:', p)
+                      for line in txt.splitlines():
+                          if 'Splash' in line or '07F' in line or 'windowBackground' in line or 'navigationBar' in line:
+                              print('  ', line.strip())
+                  new = re.sub(r'#0?7F1B43', '#FFFFFF', txt, flags=re.I)
+                  if new != txt:
+                      print('FIXED:', p)
+                      open(p, 'w', encoding='utf-8').write(new)
+          PY
           cd app-src/MyApp
           gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
