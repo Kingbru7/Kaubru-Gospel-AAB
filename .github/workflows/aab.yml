@@ -11,16 +11,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
       - name: Unzip app
         run: |
           unzip -o MyApp.zip -d app-src
-          find app-src -maxdepth 3 | head -n 100
+          cat app-src/MyApp/build.gradle
+          echo "-----"
+          cat app-src/MyApp/app/build.gradle
       - name: Build AAB
         run: |
-          GRADLEW=$(find app-src -name gradlew | head -n 1)
-          echo "gradlew: $GRADLEW"
-          if [ -z "$GRADLEW" ]; then echo "gradlew nai"; exit 1; fi
-          cd $(dirname $GRADLEW)
+          cd app-src/MyApp
+          gradle wrapper --gradle-version 8.7
           chmod +x gradlew
           ./gradlew bundleRelease --stacktrace
       - uses: actions/upload-artifact@v4
