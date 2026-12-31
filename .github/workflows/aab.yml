@@ -43,16 +43,8 @@ jobs:
                       continue
                   p = os.path.join(root, fn)
                   data = open(p, 'rb').read()
-                  try:
-                      txt = data.decode('utf-16') if b'\x00' in data[:100] else data.decode('utf-8')
-                  except:
-                      txt = data.decode('utf-8', 'ignore')
-                  if 'SplashTheme' in txt:
-                      print('FOUND SplashTheme:', p)
-                      for line in txt.splitlines():
-                          if 'Splash' in line or '07F' in line or 'windowBackground' in line or 'navigationBar' in line:
-                              print('  ', line.strip())
-                  new = re.sub(r'#0?7F1B43', '#FFFFFF', txt, flags=re.I)
+                  txt = data.decode('utf-8', 'ignore')
+                  new = re.sub(r'(android:(?:windowBackground|navigationBarColor)">)[^<]+', r'\g<1>#FFFFFF', txt)
                   if new != txt:
                       print('FIXED:', p)
                       open(p, 'w', encoding='utf-8').write(new)
