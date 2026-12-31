@@ -28,10 +28,11 @@ jobs:
       - name: Build AAB
         run: |
           find app-src -path "*/res/*" -name "*.txt" -delete
+          python3 -m pip install --quiet Pillow
           for f in $(find app-src -path "*/res/*" -name "*.png"); do
             if ! head -c 8 "$f" | grep -q "PNG"; then
               echo "Fixing $f"
-              ffmpeg -y -i "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
+              python3 -c "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])" "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
             fi
           done
           cd app-src/MyApp
