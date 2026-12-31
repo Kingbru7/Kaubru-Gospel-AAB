@@ -35,6 +35,7 @@ jobs:
               python3 -c "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])" "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
             fi
           done
+          grep -rn "#07f" app-src/MyApp/app/src/main/res || true
           cd app-src/MyApp
           gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
