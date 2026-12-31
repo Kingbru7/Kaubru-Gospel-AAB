@@ -28,6 +28,12 @@ jobs:
       - name: Build AAB
         run: |
           find app-src -path "*/res/*" -name "*.txt" -delete
+          for f in $(find app-src -path "*/res/*" -name "*.png"); do
+            if ! head -c 8 "$f" | grep -q "PNG"; then
+              echo "Fixing $f"
+              convert "$f" "$f.tmp.png" && mv "$f.tmp.png" "$f"
+            fi
+          done
           cd app-src/MyApp
           gradle wrapper --gradle-version 4.10.2
           chmod +x gradlew
